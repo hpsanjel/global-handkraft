@@ -146,7 +146,7 @@ export function CartClient({ priceZones }: { priceZones: PriceZoneWithCountries[
 	};
 
 	const handleCheckout = async () => {
-		if (!customsAgreed) {
+		if (shippingCountry !== "NO" && !customsAgreed) {
 			return;
 		}
 		setIsCheckingOut(true);

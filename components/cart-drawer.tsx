@@ -131,7 +131,7 @@ export function CartDrawer({ isOpen, onClose, priceZones }: CartDrawerProps) {
 	};
 
 	const handleCheckout = async () => {
-		if (!customsAgreed) {
+		if (shippingCountry !== "NO" && !customsAgreed) {
 			return;
 		}
 		setIsCheckingOut(true);
