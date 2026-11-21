@@ -131,7 +131,7 @@ export function CartDrawer({ isOpen, onClose, priceZones }: CartDrawerProps) {
 	};
 
 	const handleCheckout = async () => {
-		if (!customsAgreed) {
+		if (shippingCountry !== "NO" && !customsAgreed) {
 			return;
 		}
 		setIsCheckingOut(true);
@@ -356,7 +356,8 @@ export function CartDrawer({ isOpen, onClose, priceZones }: CartDrawerProps) {
 							</div>
 						) : null}
 
-						<div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3">
+						{shippingCountry !== "NO" ? (
+<div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3">
 							<label htmlFor="drawer-customs-agreement" className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-stone-700 select-none">
 								<input
 									id="drawer-customs-agreement"
@@ -368,8 +369,9 @@ export function CartDrawer({ isOpen, onClose, priceZones }: CartDrawerProps) {
 								<span>I agree to pay any applicable customs clearance fees, import duties and import taxes myself.</span>
 							</label>
 						</div>
+						) : null}
 
-						<button type="button" onClick={handleCheckout} disabled={isCheckingOut || !customsAgreed} className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50">
+						<button type="button" onClick={handleCheckout} disabled={isCheckingOut || (shippingCountry !== "NO" && !customsAgreed)} className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50">
 							{isCheckingOut ? "Preparing checkout..." : paymentMethod === "VIPPS" ? "Checkout with Vipps" : "Checkout with Stripe"}
 						</button>
 						{checkoutError ? (
