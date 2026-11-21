@@ -153,34 +153,17 @@ export default function HomePage() {
 							</Link>
 						</div>
 
-						{/* Mobile / tablet: horizontal snap-scroll row */}
-						<div className="mt-8 no-scrollbar scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden pb-2 [-ms-overflow-style:none] lg:hidden [&::-webkit-scrollbar]:hidden">
-							{categoryHighlights.map((category) => (
-								<Link key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`} className="group flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-stone-200 bg-white shadow-sm transition sm:w-48 md:hover:-translate-y-1 md:hover:border-stone-300 md:hover:shadow-lg">
-									<div className="relative aspect-square w-full overflow-hidden bg-stone-100">
-										{/* Blurred backdrop reuses the same next/image-optimized source (tiny, low-quality) instead of a second raw fetch of the full-resolution original from Supabase. */}
-										<Image src={category.previewImage} alt="" fill sizes="32px" quality={20} aria-hidden="true" className="scale-110 object-cover opacity-60 blur-xl" />
-										<Image src={category.previewImage} alt={category.label} fill sizes="192px" className="relative object-contain" />
-									</div>
-									<div className="px-3 py-3 text-center md:align-middle">
-										<p className="text-sm font-semibold text-stone-900 group-hover:text-[#1B365D]">{category.label}</p>
-										<p className="mt-1 text-xs text-stone-700">{category.count} products</p>
-									</div>
-								</Link>
-							))}
-						</div>
-
-						{/* Desktop: bento showcase — one large spotlight category plus a stacked list, so the row fills the width with intent instead of trailing off into empty space */}
+						{/* Bento showcase — one large spotlight category plus a stacked list, on all screen sizes */}
 						{(() => {
                                         const [heroCategory, ...restCategories] = categoryHighlights;
                                         if (!heroCategory) return null;
                                         return (
-                                                <div className="mt-8 hidden lg:grid lg:grid-cols-5 lg:gap-6">
+                                                <div className="mt-8 grid grid-cols-5 gap-2 sm:gap-4 lg:gap-6">
                                                         {restCategories.length > 0 && (
-                                                                <div className="order-2 flex flex-col gap-6 lg:col-span-2">
+                                                                <div className="order-2 flex flex-col gap-2 sm:gap-4 lg:gap-6 col-span-2">
                                                                         {restCategories.map((category) => (
-                                                                                <Link key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`} className="group relative flex flex-1 items-center gap-4 overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-lg">
-                                                                                        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-stone-100">
+                                                                                <Link key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`} className="group relative flex flex-1 items-center gap-2 sm:gap-4 overflow-hidden rounded-2xl border border-stone-200 bg-white p-2 sm:p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-lg">
+                                                                                        <div className="relative h-12 w-12 sm:h-16 sm:w-16 lg:h-20 lg:w-20 shrink-0 overflow-hidden rounded-xl bg-stone-100">
                                                                                                 <Image src={category.previewImage} alt="" fill sizes="24px" quality={20} aria-hidden="true" className="scale-110 object-cover opacity-60 blur-lg" />
                                                                                                 <Image src={category.previewImage} alt={category.label} fill sizes="80px" className="relative object-contain transition duration-500 group-hover:scale-105" />
                                                                                         </div>
@@ -188,21 +171,21 @@ export default function HomePage() {
                                                                                                 <p className="font-semibold text-stone-900 group-hover:text-[#1B365D]">{category.label}</p>
                                                                                                 <p className="mt-1 text-xs text-stone-700">{category.count} products</p>
                                                                                         </div>
-                                                                                        <ArrowRight className="h-4 w-4 shrink-0 text-stone-300 transition group-hover:translate-x-1 group-hover:text-[#1B365D]" />
+                                                                                        <ArrowRight className="hidden sm:block h-4 w-4 shrink-0 text-stone-300 transition group-hover:translate-x-1 group-hover:text-[#1B365D]" />
                                                                                 </Link>
                                                                         ))}
                                                                 </div>
                                                         )}
 
-                                                        <Link href={`/shop?category=${encodeURIComponent(heroCategory.slug)}`} className={`group relative order-1 flex min-h-[420px] flex-col justify-end overflow-hidden rounded-[2rem] border border-stone-200 shadow-sm transition duration-300 hover:shadow-xl ${restCategories.length > 0 ? "lg:col-span-3" : "lg:col-span-5"}`}>
+                                                        <Link href={`/shop?category=${encodeURIComponent(heroCategory.slug)}`} className={`group relative order-1 flex min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] flex-col justify-end overflow-hidden rounded-[2rem] border border-stone-200 shadow-sm transition duration-300 hover:shadow-xl ${restCategories.length > 0 ? "col-span-3" : "col-span-5"}`}>
                                                                 <Image src={heroCategory.previewImage} alt="" fill sizes="48px" quality={20} aria-hidden="true" className="scale-110 bg-stone-200 object-cover opacity-70 blur-2xl" />
                                                                 <Image src={heroCategory.previewImage} alt={heroCategory.label} fill sizes="(min-width: 1024px) 60vw, 100vw" className="relative object-contain transition duration-500 group-hover:scale-105" />
                                                                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                                                                <div className="relative z-10 p-8">
-                                                                        <span className="inline-flex items-center rounded-full bg-brand-orange px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-sm">Featured Collection</span>
-                                                                        <h3 className="mt-4 text-3xl font-semibold text-white">{heroCategory.label}</h3>
+                                                                <div className="relative z-10 p-3 sm:p-5 lg:p-8">
+                                                                        <span className="hidden sm:inline-flex items-center rounded-full bg-brand-orange px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-sm">Featured Collection</span>
+                                                                        <h3 className="mt-2 sm:mt-4 text-lg sm:text-2xl lg:text-3xl font-semibold text-white">{heroCategory.label}</h3>
                                                                         <p className="mt-1.5 text-sm text-white/80">{heroCategory.count} products</p>
-                                                                        <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#1B365D] transition group-hover:gap-2.5">
+                                                                        <span className="mt-2 sm:mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs font-semibold text-[#1B365D] transition group-hover:gap-2.5">
                                                                                 Shop Collection
                                                                                 <ArrowRight className="h-3.5 w-3.5" />
                                                                         </span>
