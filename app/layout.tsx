@@ -12,6 +12,8 @@ import { cookies } from "next/headers";
 import { getPriceZones } from "@/lib/price-zones";
 import { getShippingConfig } from "@/lib/shipping-config";
 import { siteConfig } from "@/app/metadata";
+import { PwaProvider } from "@/components/pwa/pwa-provider";
+import { PwaBottomNav } from "@/components/pwa/pwa-bottom-nav";
 
 export const metadata: Metadata = {
 	title: {
@@ -19,6 +21,15 @@ export const metadata: Metadata = {
 		template: `%s | ${siteConfig.name}`,
 	},
 	description: siteConfig.description,
+	applicationName: siteConfig.name,
+	appleWebApp: {
+		capable: true,
+		statusBarStyle: "default",
+		title: "Global Handcrafts",
+	},
+	formatDetection: {
+		telephone: false,
+	},
 	metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url),
 	alternates: {
 		canonical: "/",
@@ -80,6 +91,8 @@ export const viewport: Viewport = {
 	width: "device-width",
 	initialScale: 1,
 	maximumScale: 5,
+	viewportFit: "cover",
+	themeColor: "#1b365d",
 };
 
 export default async function RootLayout({
@@ -102,13 +115,16 @@ export default async function RootLayout({
 			<body className="min-h-full flex flex-col">
 				<ShippingProvider initialConfig={shippingConfig}>
 					<PriceZonesProvider priceZones={priceZones} initialCountry={initialCountry}>
-						{children}
-						<CartDrawerProvider priceZones={priceZones} />
-						<CookieNotice />
-						<WhatsAppButton />
-						<CurrencyInit />
-						<CurrencyBanner />
-						<CountryDetection />
+						<PwaProvider>
+							{children}
+							<CartDrawerProvider priceZones={priceZones} />
+							<PwaBottomNav />
+							<CookieNotice />
+							<WhatsAppButton />
+							<CurrencyInit />
+							<CurrencyBanner />
+							<CountryDetection />
+						</PwaProvider>
 					</PriceZonesProvider>
 				</ShippingProvider>
 			</body>

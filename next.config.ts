@@ -26,6 +26,36 @@ const nextConfig: NextConfig = {
 	},
 	// Enable compression for static assets
 	compress: true,
+	async headers() {
+		return [
+			{
+				source: "/sw.js",
+				headers: [
+					{
+						key: "Content-Type",
+						value: "application/javascript; charset=utf-8",
+					},
+					{
+						key: "Cache-Control",
+						value: "no-cache, no-store, must-revalidate",
+					},
+					{
+						key: "Service-Worker-Allowed",
+						value: "/",
+					},
+				],
+			},
+			{
+				source: "/manifest.webmanifest",
+				headers: [
+					{
+						key: "Cache-Control",
+						value: "public, max-age=0, must-revalidate",
+					},
+				],
+			},
+		];
+	},
 	// The document generation module reads font files from disk at runtime
 	// (@react-pdf/renderer embeds them into generated PDFs). Vercel's build-time
 	// file tracer can't see that dynamic fs.readFileSync call, so the font

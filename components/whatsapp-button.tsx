@@ -36,11 +36,11 @@ export function WhatsAppButton() {
 			   --mobile-cart-bar-height custom property so this button can clear it
 			   instead of sitting on top of it. The var defaults to 0px everywhere else. */}
 			<style>{`
-				.whatsapp-fab { bottom: calc(1rem + var(--mobile-cart-bar-height, 0px)); }
-				.whatsapp-fab[data-lifted="true"] { bottom: calc(6rem + var(--mobile-cart-bar-height, 0px)); }
+				.whatsapp-fab { bottom: calc(1rem + var(--mobile-cart-bar-height, 0px) + var(--pwa-bottom-nav-height, 0px)); }
+				.whatsapp-fab[data-lifted="true"] { bottom: calc(6rem + var(--mobile-cart-bar-height, 0px) + var(--pwa-bottom-nav-height, 0px)); }
 				@media (min-width: 640px) {
-					.whatsapp-fab { bottom: calc(1.5rem + var(--mobile-cart-bar-height, 0px)); }
-					.whatsapp-fab[data-lifted="true"] { bottom: calc(7rem + var(--mobile-cart-bar-height, 0px)); }
+					.whatsapp-fab { bottom: calc(1.5rem + var(--mobile-cart-bar-height, 0px) + var(--pwa-bottom-nav-height, 0px)); }
+					.whatsapp-fab[data-lifted="true"] { bottom: calc(7rem + var(--mobile-cart-bar-height, 0px) + var(--pwa-bottom-nav-height, 0px)); }
 				}
 			`}</style>
 			<a href={href} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" data-lifted={liftForCookieNotice} className="whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 hover:bg-[#20bd5a] sm:right-6">

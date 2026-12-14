@@ -17,7 +17,7 @@ const legalLinks = [
 
 export function SiteFooter() {
 	return (
-		<footer className="border-t border-stone-200 bg-stone-50">
+		<footer className="border-t border-stone-200 bg-stone-50 pb-[var(--pwa-bottom-nav-height,0px)]">
 			<div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:justify-between lg:px-8">
 				<div className="max-w-md">
 					<p className="text-lg font-semibold text-stone-900 uppercase">Global Handcrafts AS</p>

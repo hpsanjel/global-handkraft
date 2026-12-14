@@ -34,21 +34,44 @@ export function ShopClient({ initialProducts, initialCategories }: ShopClientPro
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 	const qParam = searchParams.get("q") || searchParams.get("search") || "";
+	const sortParam = searchParams.get("sort");
+	const featuredParam = searchParams.get("featured") === "true";
+	const woodParam = searchParams.get("wood");
+	const materialParam = searchParams.get("material");
 	const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 	const [searchQuery, setSearchQuery] = useState(() => qParam);
+	const [featuredOnly, setFeaturedOnly] = useState(() => featuredParam);
 
 	useEffect(() => {
-		if (qParam) {
+		const timer = window.setTimeout(() => {
 			setSearchQuery(qParam);
-		}
+		}, 0);
+		return () => window.clearTimeout(timer);
 	}, [qParam]);
+
+	useEffect(() => {
+		const timer = window.setTimeout(() => {
+			setFeaturedOnly(featuredParam);
+		}, 0);
+		return () => window.clearTimeout(timer);
+	}, [featuredParam]);
+
 	const [selectedCategorySlug, setSelectedCategorySlug] = useState("All");
-	const [selectedMaterial, setSelectedMaterial] = useState("All");
-	const [selectedWoodType, setSelectedWoodType] = useState("All");
+	const [selectedMaterial, setSelectedMaterial] = useState(() => materialParam || "All");
+	const [selectedWoodType, setSelectedWoodType] = useState(() => woodParam || "All");
 	const [selectedSize, setSelectedSize] = useState("All");
 	const [selectedColor, setSelectedColor] = useState("All");
 	const [availability, setAvailability] = useState("All");
-	const [sortBy, setSortBy] = useState("newest");
+	const [sortBy, setSortBy] = useState(() => (sortParam === "highest" || sortParam === "lowest" || sortParam === "newest" ? sortParam : "newest"));
+
+	useEffect(() => {
+		const timer = window.setTimeout(() => {
+			setSelectedMaterial(materialParam || "All");
+			setSelectedWoodType(woodParam || "All");
+			setSortBy(sortParam === "highest" || sortParam === "lowest" || sortParam === "newest" ? sortParam : "newest");
+		}, 0);
+		return () => window.clearTimeout(timer);
+	}, [materialParam, sortParam, woodParam]);
 	const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 	const [minPrice, setMinPrice] = useState(() => getPriceRange(initialProducts ?? []).min);
 	const [maxPrice, setMaxPrice] = useState(() => getPriceRange(initialProducts ?? []).max);
@@ -118,6 +141,7 @@ export function ShopClient({ initialProducts, initialCategories }: ShopClientPro
 
 		const filtered = products.filter((product) => {
 			const matchesCategory = selectedCategorySlug === "All" || product.categorySlug === selectedCategorySlug;
+			const matchesFeatured = !featuredOnly || product.featured;
 			const productMaterials = product.materials ?? [product.material];
 			const productMinimumPrice = product.variants.length > 0 ? Math.min(...product.variants.map((variant) => variant.price)) : 0;
 			const stockCount = product.variants.reduce((sum, variant) => sum + variant.stock, 0);
@@ -132,7 +156,7 @@ export function ShopClient({ initialProducts, initialCategories }: ShopClientPro
 			const searchableText = [product.name, product.shortDescription, product.description, product.category, product.material, ...(product.materials ?? []), product.woodType ?? "", product.color ?? ""].join(" ").toLowerCase();
 			const matchesSearch = hasSearchQuery ? searchableText.includes(normalizedQuery) : true;
 
-			return matchesCategory && matchesMaterial && matchesWoodType && matchesSize && matchesColor && matchesAvailability && matchesPrice && matchesSearch;
+			return matchesCategory && matchesFeatured && matchesMaterial && matchesWoodType && matchesSize && matchesColor && matchesAvailability && matchesPrice && matchesSearch;
 		});
 
 		const sorted = [...filtered];
@@ -151,11 +175,12 @@ export function ShopClient({ initialProducts, initialCategories }: ShopClientPro
 		}
 
 		return sorted;
-	}, [availability, availablePriceRange.max, availablePriceRange.min, getProductPrice, maxPrice, minPrice, products, searchQuery, selectedCategorySlug, selectedColor, selectedMaterial, selectedSize, selectedWoodType, sortBy]);
+	}, [availability, availablePriceRange.max, availablePriceRange.min, featuredOnly, getProductPrice, maxPrice, minPrice, products, searchQuery, selectedCategorySlug, selectedColor, selectedMaterial, selectedSize, selectedWoodType, sortBy]);
 
 	const resetFilters = () => {
 		setSearchQuery("");
-		handleCategoryChange("All");
+		setFeaturedOnly(false);
+		setSelectedCategorySlug("All");
 		setSelectedMaterial("All");
 		setSelectedWoodType("All");
 		setSelectedSize("All");
@@ -165,6 +190,7 @@ export function ShopClient({ initialProducts, initialCategories }: ShopClientPro
 		setMinPrice(availablePriceRange.min);
 		setMaxPrice(availablePriceRange.max);
 		setVisibleCount(PAGE_SIZE);
+		router.replace(pathname, { scroll: false });
 	};
 
 	useEffect(() => {
@@ -241,6 +267,19 @@ export function ShopClient({ initialProducts, initialCategories }: ShopClientPro
 					Max price
 				</label>
 				<input id="shop-max-price" type="number" value={maxPrice} min={availablePriceRange.min} max={availablePriceRange.max} onChange={(event) => setMaxPrice(Number(event.target.value))} className="mt-2 w-full rounded-2xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-900" />
+			</div>
+
+			<div className="mt-2 flex items-center gap-2">
+				<input
+					id="shop-featured"
+					type="checkbox"
+					checked={featuredOnly}
+					onChange={(event) => setFeaturedOnly(event.target.checked)}
+					className="h-4 w-4 rounded border-stone-300 text-[#1B365D] focus:ring-[#1B365D]"
+				/>
+				<label htmlFor="shop-featured" className="text-sm font-medium text-stone-700">
+					Best sellers &amp; featured only
+				</label>
 			</div>
 
 			<button type="button" className="w-full rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-800" onClick={resetFilters}>

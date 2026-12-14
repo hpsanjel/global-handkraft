@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
-import { LayoutDashboard, LogOut, MapPin, Package, User as UserIcon, MessageSquare } from "lucide-react";
+import { LayoutDashboard, LogOut, MapPin, Package, User as UserIcon, MessageSquare, Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { usePwa } from "@/components/pwa/pwa-provider";
 
 function parseAdminEmails(): Set<string> {
 	const raw = process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? "";
@@ -58,6 +59,7 @@ export function AccountMenu() {
 	const [user, setUser] = useState<User | null>(null);
 	const [isReady, setIsReady] = useState(false);
 	const [unreadCount, setUnreadCount] = useState(0);
+	const { canInstall, isInstalled, promptInstall } = usePwa();
 
 	useEffect(() => {
 		let active = true;
@@ -180,6 +182,12 @@ export function AccountMenu() {
 								</div>
 								Custom Requests
 							</Link>
+						</DropdownMenuItem>
+					) : null}
+					{canInstall && !isInstalled ? (
+						<DropdownMenuItem onSelect={() => void promptInstall()} className="gap-3 px-4 py-2.5 text-[#1B365D] hover:bg-stone-50">
+							<Download className="h-4 w-4" />
+							<span className="flex-1">Install App</span>
 						</DropdownMenuItem>
 					) : null}
 				</nav>
